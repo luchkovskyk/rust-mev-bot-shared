@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  solana-rpc:
+    image: solanalabs/solana:v1.18.22  # Замените на последнюю версию
+    container_name: solana-rpc-node
+    restart: unless-stopped
+
+    volumes:
+      - ./data/ledger:/ledger
+      - ./data/accounts:/accounts
+      - ./data/snapshots:/snapshots
+      - ./config/validator-keypair.json:/validator-keypair.json:ro
+      - ./config/yellowstone-grpc-config.json:/config/yellowstone-grpc-config.json:ro
+      - ./plugins:/plugins:ro
+
+    ports:
+      - "8899:8899"    # RPC
+      - "8900:8900"    # WebSocket
+      - "10000:10000"  # Yellowstone gRPC
+      - "9090:9090"    # Prometheus metrics
+
+    environment:
+      - RUST_LOG=info
+
+    command: >
+      solana-validator
+      --identity /validator-keypair.json
+      --ledger /ledger
+      --accounts /accounts
+      --snapshots /snapshots
+      --entrypoint entrypoint.mainnet-beta.solana.com:8001
+      --entrypoint entrypoint2.mainnet-beta.solana.com:8001
+      --entrypoint entrypoint3.mainnet-beta.solana.com:8001
+      --known-validator 7Np41oeYqPefeNQEHSv1UDhYrehxin3NStELsSKCT4K2
+      --known-validator GdnSyH3YtwcxFvQrVVJMm1JhTS4QVX7MFsX56uJLUfiZ
+      --known-validator DE1bawNcRJB9rVm3buyMVfr8mBEoyyu73NBovf2oXJsJ
+      --known-validator CakcnaRDHka2gXyfbEd2d3xsvkJkqsLw2akB3zsN1D2S
+      --expected-genesis-hash 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d
+      --only-known-rpc
+      --no-voting
+      --full-rpc-api
+      --rpc-port 8899
+      --rpc-bind-address 0.0.0.0
+      --private-rpc
+      --dynamic-port-range 8000-8020
+      --wal-recovery-mode skip_any_corrupted_record
+      --limit-ledger-size 100000000
+      --enable-rpc-transaction-history
+      --enable-cpi-and-log-storage
+      --account-index program-id
+      --account-index spl-token-owner
+      --account-index spl-token-mint
+      --geyser-plugin-config /config/yellowstone-grpc-config.json
+      --log -
+
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+
+    # Требуется мощный сервер!
+    deploy:
+      resources:
+        limits:
+          cpus: '16'
+          memory: 256G
+        reservations:
+          cpus: '8'
+          memory: 128G
+
+    networks:
+      - solana-network
+
+networks:
+  solana-network:
+    driver: bridge
