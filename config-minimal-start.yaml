@@ -1,0 +1,173 @@
+# ========================================
+# МИНИМАЛЬНЫЙ КОНФИГ ДЛЯ БЕЗОПАСНОГО СТАРТА
+# Ваша конфигурация: 8 CPU, 12GB RAM, NL region
+# ========================================
+
+# ===== JUPITER НАСТРОЙКИ =====
+jupiter_local_port: 18080
+jupiter_disable_local: false
+jupiter_use_local_cache: false
+jupiter_market_mode: "remote"
+
+# Jupiter потоки (адаптировано под 8 CPU)
+rpc_threads: 2              # Начните с малого
+router_update_threads: 2    # Начните с малого
+quote_threads: 4            # 4 потока для начала
+
+# Jupiter binary key (опционально)
+jupiter_binary_key: ""
+
+# Автоперезапуск каждые 60 минут (рекомендуется!)
+auto_restart: 60
+jupiter_skip_user_accounts_rpc_calls: true
+
+# ===== КРИТИЧНО: ВАШИ УЧЕТНЫЕ ДАННЫЕ =====
+# ⚠️ СОЗДАЙТЕ ОТДЕЛЬНЫЙ КОШЕЛЕК! НЕ ИСПОЛЬЗУЙТЕ ОСНОВНОЙ!
+private_key: "ВАШ_ПРИВАТНЫЙ_КЛЮЧ_СЮДА"
+
+# Helius RPC (замените на ваш)
+rpc_url: "https://mainnet.helius-rpc.com?api-key=ВАШ_API_KEY"
+
+# ⚠️ КРИТИЧНО: НУЖЕН YELLOWSTONE!
+# Получите от Helius: https://dashboard.helius.dev/
+yellowstone_grpc_url: "grpc.helius-rpc.com:443"
+yellowstone_grpc_token: "ВАШ_ТОКЕН_ЕСЛИ_ТРЕБУЕТСЯ"
+
+# Jupiter API (локальный)
+jupiter_api_url: "http://localhost:18080"
+
+# ===== JITO НАСТРОЙКИ =====
+# ⚠️ КРИТИЧНО: НУЖЕН JITO UUID!
+# Регистрация: https://www.jito.wtf/ или Discord
+jito_engine:
+  - "NL"     # Амстердам - ВАШ РЕГИОН!
+  - "DE"     # Франкфурт - близко
+  - "LND"    # Лондон - близко
+
+random_engine: true  # Распределение нагрузки
+
+jito_uuid_config:
+  - uuid: "ВАШ_JITO_UUID_СЮДА"
+    rate_limit: 10
+
+# ===== DEX ИСКЛЮЧЕНИЯ =====
+# Исключаем проблемные DEX
+jup_exclude_dex_program_ids:
+  - "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+  - "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG"
+
+# ===== ТОКЕНЫ ДЛЯ ТОРГОВЛИ =====
+# Загружаем токены из локального Jupiter
+load_mints_from_url: "http://localhost:18080/mints"
+
+# Базовая валюта: USDC (можно менять на WSOL)
+base_mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
+# Топ токены как промежуточные
+intermediate_tokens:
+  - "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"  # USDC
+  - "So11111111111111111111111111111111111111112"   # WSOL
+
+# ⚠️ НАЧНИТЕ С МАЛОГО! Только 20 токенов
+max_tokens_limit: 20
+
+# ===== КОНСЕРВАТИВНЫЕ ТОРГОВЫЕ ПАРАМЕТРЫ =====
+# Минимальная прибыль (10 lamports = ~0.00001 USDC)
+min_profit_threshold: 10
+
+# Максимальные чаевые Jito (1 SOL)
+max_tip_lamports: 1000000000
+
+# ⚠️ НАЧНИТЕ С МИКРО СУММ!
+# base_mint=USDC: 10 = ~0.01 USDC
+trade_range:
+  - 10     # ~0.01 USDC
+  - 50     # ~0.05 USDC
+  - 100    # ~0.1 USDC
+
+# Динамическая стратегия ОТКЛЮЧЕНА для старта
+trade_range_strategy:
+  enable_strategy: false
+
+# ===== ПРОИЗВОДИТЕЛЬНОСТЬ (КОНСЕРВАТИВНАЯ) =====
+# ⚠️ Начните с малого! У вас 8 CPU
+thread_count: 4           # Только 4 потока для теста
+max_concurrent: 1         # 1 IO операция на поток
+
+# Тип RPC для транзакций
+rpc_type: Rpc
+blockhash_rpc_type: Grpc
+
+# Кеш blockhash
+blockhash_cache_enabled: true
+blockhash_cache_ttl_ms: 1000
+
+# ===== JUPITER ОПТИМИЗАЦИЯ =====
+# ⚠️ ТОЛЬКО ПРЯМЫЕ МАРШРУТЫ! Безопаснее
+only_direct_routes: true
+restrict_intermediate_tokens: true
+check_transaction_size: false
+
+# ===== КОШЕЛЬКИ =====
+# Отдельные кошельки для параллельных транзакций
+enable_separate_wallet: true
+separate_wallet_size: 100   # Минимум для старта
+
+# ===== ЛОГИРОВАНИЕ (ВКЛЮЧЕНО ДЛЯ ОТЛАДКИ) =====
+log_rate_limit: false
+log_opportunities: true      # ✅ Видеть возможности
+log_trade_execution: true    # ✅ Видеть выполнение
+log_cu_calculator: false
+
+# ===== COMPUTE UNITS =====
+compute_config:
+  dynamic_compute: false
+  max_cu_limit: 1000000
+  loan_compute_unit_limit: 100000
+  jup_contract_cu_limit: 20000
+  bot_contract_cu_limit: 10000
+
+# ===== МОНИТОРИНГ =====
+metrics_port: 9090
+
+# ===== ПРОКСИ (ОТКЛЮЧЕНО - У ВАС 1 IP) =====
+proxy_config:
+  enable_proxy: false
+
+# ===== ПРОДВИНУТЫЕ СТРАТЕГИИ (ВСЕ ОТКЛЮЧЕНЫ) =====
+
+# Back-run стратегия: ОТКЛЮЧЕНА
+back_run_config:
+  enabled: false
+
+# Spam стратегия: ОТКЛЮЧЕНА
+spam_config:
+  enabled: false
+
+# Слепая торговля: ОТКЛЮЧЕНА
+blind_config:
+  enabled: false
+
+# Большая прибыль: ОТКЛЮЧЕНА
+big_profit_strategy:
+  enabled: false
+
+# ===== БАЗОВАЯ КОНФИГУРАЦИЯ БОТА =====
+bot_config:
+  only_quote_dexs: []
+  enable_reverse_trade: false      # Отключено для простоты
+  enable_random_base_mint: false
+  enable_sandwich_mitigation: true  # ✅ Защита от сэндвичей
+  over_trade_process_delay_ms: 0
+
+  # Статические чаевые (50% прибыли)
+  static_tip_config:
+    enable_random: false
+    static_tip_percentage: 0.5
+
+# ===== MEMO =====
+memo: "TestBot"
+memo_auto_random_additional: true
+
+# ===== ОТКЛЮЧИТЬ ЛОКАЛЬНЫЙ БОТ =====
+disable_local_bot: false
